@@ -11,31 +11,25 @@
             padding: 0;
             height: 100%;
             width: 100%;
-            /* 背景色设为黑色，让视频更突出 */
             background-color: #000;
         }
 
         /* 视频容器，用来实现居中 */
         .video-container {
-            /* 使用 flex 布局 */
             display: flex;
-            /* 水平居中 */
             justify-content: center;
-            /* 垂直居中 */
             align-items: center;
-            /* 让容器占满整个屏幕 */
             height: 100vh;
             width: 100vw;
         }
 
         /* 视频样式 */
         #myVideo {
-            /* 视频最大宽度为屏幕宽度的 90%，留出边距 */
-            max-width: 90vw;
-            /* 视频最大高度为屏幕高度的 90% */
-            max-height: 90vh;
-            /* 添加轻微阴影，让视频更有层次感 */
-            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+            /* 让视频占满整个容器 */
+            width: 100%;
+            height: 100%;
+            /* 保持视频的宽高比，避免拉伸变形 */
+            object-fit: contain;
         }
     </style>
 </head>
@@ -45,7 +39,6 @@
         <video 
             id="myVideo" 
             autoplay 
-            muted 
             playsinline
             controls
         >
@@ -55,5 +48,35 @@
             您的浏览器不支持 HTML5 视频播放。
         </video>
     </div>
+
+    <script>
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            const video = document.getElementById('myVideo');
+            
+            // 尝试请求全屏
+            function requestFullscreen() {
+                if (video.requestFullscreen) {
+                    video.requestFullscreen();
+                } else if (video.mozRequestFullScreen) { // Firefox
+                    video.mozRequestFullScreen();
+                } else if (video.webkitRequestFullscreen) { // Chrome, Safari and Opera
+                    video.webkitRequestFullscreen();
+                } else if (video.msRequestFullscreen) { // IE/Edge
+                    video.msRequestFullscreen();
+                }
+            }
+
+            // 等待视频元数据加载完成后再请求全屏
+            video.onloadedmetadata = function() {
+                requestFullscreen();
+            };
+
+            // 如果元数据已经加载完成，则直接请求全屏
+            if (video.readyState >= 1) {
+                requestFullscreen();
+            }
+        });
+    </script>
 </body>
 </html>
