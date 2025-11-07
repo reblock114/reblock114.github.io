@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>视频播放页面</title>
     <style>
-        /* 让页面和 body 占满整个屏幕 */
         html, body {
             margin: 0;
             padding: 0;
@@ -14,67 +13,91 @@
             background-color: #000;
         }
 
-        /* 视频容器，用来实现居中 */
         .video-container {
             display: flex;
             justify-content: center;
             align-items: center;
             height: 100vh;
             width: 100vw;
+            position: relative;
         }
 
-        /* 视频样式 */
         #myVideo {
-            /* 让视频占满整个容器 */
             width: 100%;
             height: 100%;
-            /* 保持视频的宽高比，避免拉伸变形 */
             object-fit: contain;
+            background-color: #000; /* 视频封面设为黑色 */
+        }
+
+        #customPlayButton {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: rgba(0, 0, 0, 0.6);
+            border: 3px solid white;
+            color: white;
+            font-size: 40px;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #customPlayButton:hover {
+            background-color: rgba(255, 0, 0, 0.8);
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        #customPlayButton.hidden {
+            display: none;
         }
     </style>
 </head>
 <body>
     <div class="video-container">
-        <!-- 视频元素 -->
         <video 
             id="myVideo" 
-            autoplay 
             playsinline
             controls
         >
-            <!-- 视频源，指向你的视频文件 -->
             <source src="aaec7f184802e34f8cd03e761edf95ab.mp4" type="video/mp4">
-            <!-- 如果浏览器不支持视频播放，会显示下面的文字 -->
             您的浏览器不支持 HTML5 视频播放。
         </video>
+
+        <div id="customPlayButton">▶</div>
     </div>
 
     <script>
-        // 页面加载完成后执行
         document.addEventListener('DOMContentLoaded', function() {
             const video = document.getElementById('myVideo');
-            
-            // 尝试请求全屏
+            const playButton = document.getElementById('customPlayButton');
+
+            playButton.addEventListener('click', function() {
+                video.play().then(() => {
+                    playButton.classList.add('hidden');
+                    requestFullscreen();
+                }).catch(error => {
+                    console.error('播放失败:', error);
+                    alert('视频播放需要您的交互，请点击视频画面中的播放按钮。');
+                });
+            });
+
             function requestFullscreen() {
                 if (video.requestFullscreen) {
                     video.requestFullscreen();
-                } else if (video.mozRequestFullScreen) { // Firefox
+                } else if (video.mozRequestFullScreen) {
                     video.mozRequestFullScreen();
-                } else if (video.webkitRequestFullscreen) { // Chrome, Safari and Opera
+                } else if (video.webkitRequestFullscreen) {
                     video.webkitRequestFullscreen();
-                } else if (video.msRequestFullscreen) { // IE/Edge
+                } else if (video.msRequestFullscreen) {
                     video.msRequestFullscreen();
                 }
-            }
-
-            // 等待视频元数据加载完成后再请求全屏
-            video.onloadedmetadata = function() {
-                requestFullscreen();
-            };
-
-            // 如果元数据已经加载完成，则直接请求全屏
-            if (video.readyState >= 1) {
-                requestFullscreen();
             }
         });
     </script>
